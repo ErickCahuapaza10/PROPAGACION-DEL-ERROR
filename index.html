@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calculadora: Decaimiento C-14 y Ley de Enfriamiento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1: #0f172a; /* noche */
+      --bg2: #1e3a8a; /* azul */
+      --card: rgba(255,255,255,0.95);
+      --accent1: #ef4444; /* rojo */
+      --accent2: #06b6d4; /* cian */
+      --accent3: #f59e0b; /* naranja */
+    }
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{
+      margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#0b1220;
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .app{width:100%;max-width:1100px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(250,250,255,0.9));border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,0.5);overflow:hidden}
+    header{display:flex;align-items:center;gap:16px;padding:18px 24px;background:linear-gradient(90deg,var(--accent2),var(--accent3));color:white}
+    header h1{margin:0;font-size:18px}
+    nav{display:flex;gap:8px;margin-left:auto}
+    .tab{background:rgba(255,255,255,0.12);padding:8px 14px;border-radius:10px;color:white;cursor:pointer;font-weight:600}
+    .tab.active{background:white;color:var(--bg2)}
+    .main{display:flex;gap:24px;padding:28px}
+    .col{flex:1}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(12,20,40,0.08)}
+    label{display:block;font-size:13px;margin-top:10px;color:#0b1220}
+    input[type='number']{width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-top:6px}
+    .controls{display:flex;gap:10px;margin-top:12px}
+    button{border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),#ec4899);color:white}
+    .btn-accent{background:linear-gradient(90deg,var(--accent2),#10b981);color:white}
+    .result{background:#0b1220;color:white;padding:12px;border-radius:10px;margin-top:12px;font-weight:600;white-space:pre-line}
+    .small{font-size:13px;color:#273043}
+    .image{width:100%;height:600px;border-radius:8px;object-fit:cover;margin-top:8px}
+    .image1{flex:1;max-width:48%;height:320px;object-fit:contain;border-radius:8px;margin-top:8px;}
+    pre{background:#f3f4f6;padding:12px;border-radius:8px;overflow:auto}
+    .formula{background:linear-gradient(90deg,#eef2ff,#fff7ed);padding:10px;border-radius:8px;margin-top:8px}
+    .steps-box {
+  background: linear-gradient(90deg,#e0f2fe 60%,#fef9c3 100%);
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  padding: 16px 16px 8px 16px;
+  margin-top: 14px;
+  box-shadow: 0 2px 8px rgba(56,189,248,0.08);
+}
+.steps-title {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: #0ea5e9;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.steps-title svg {
+  margin-right: 8px;
+  width: 20px;
+  height: 20px;
+}
+.steps-box pre {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  color: #334155;
+  border: none;
+  box-shadow: none;
+}
+    footer{padding:12px 20px;text-align:center;color:#334155;font-size:13px}
+    @media(max-width:900px){.main{flex-direction:column}.image{height:200px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect rx='8' ry='8' width='36' height='36' fill='%23ffffff'/><text x='50%' y='58%' font-size='18' text-anchor='middle' fill='%230e1724' font-family='Inter'>SCI</text></svg>" alt="logo" style="width:44px;height:44px;border-radius:10px;">
+      <h1>Calculadora: Decaimiento C-14 y Ley de Enfriamiento (Newton)</h1>
+      <nav>
+        <div class="tab active" data-tab="t1">Ejercicio 1 - C-14</div>
+        <div class="tab" data-tab="t2">Ejercicio 2 - Enfriamiento</div>
+        <div class="tab" data-tab="t3">Huellas Sucre (Cal Orck'o)</div>
+      </nav>
+    </header>
+
+    <div class="main">
+      <div class="col">
+        <!-- Ejercicio 1 -->
+        <div id="t1" class="card pane">
+          <h2>Ejercicio 1 — Decaimiento de carbono-14</h2>
+          <p class="small">Calcula la edad t a partir de la fracción r = f(t)/f(0). Fórmulas usadas:</p>
+          <div class="formula">
+            k = -ln(2)/T<sub>1/2</sub>  &nbsp;&nbsp;  t = ln(r)/k
+          </div>
+          <label>Fracción r = f(t)/f(0) (ej: 0.7745)</label>
+          <input id="r" type="number" step="any" value="0.7745">
+          <label>Incertidumbre en r (Δr) (ej: 0.005)</label>
+          <input id="dr" type="number" step="any" value="0.005">
+          <label>Vida media T<sub>1/2</sub> en años (por defecto 5730)</label>
+          <input id="Thalf" type="number" step="any" value="5730">
+          <label>Incertidumbre en T<sub>1/2</sub> (ΔT) en años (ej: 40)</label>
+          <input id="dT" type="number" step="any" value="40">
+          <div class="controls">
+            <button class="btn-primary" onclick="calcC14()">Calcular</button>
+            <button class="btn-accent" onclick="resetC14()">Restablecer</button>
+          </div>
+          <div id="resC14" class="result" style="display:none"></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+            <img class="image1" src="img/carbono-14.jpg" alt="carbono-14">
+            <img class="image1" src="img/huellas.jpeg" alt="huellas">
+          </div>
+          <div class="steps-box">
+            <div class="steps-title">
+                <svg fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#0ea5e9" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Pasos y propagación de error (mostrados):
+            </div>
+            <pre id="stepsC14">Aquí aparecerán los pasos.</pre>
+          </div>
+        </div>
+
+        <!-- Ejercicio 2 -->
+        <div id="t2" class="card pane" style="display:none">
+          <h2>Ejercicio 2 — Ley de enfriamiento de Newton</h2>
+          <p class="small">Modelo: T(t) = T<sub>s</sub> + (T<sub>0</sub> - T<sub>s</sub>) e<sup>-k t</sup>. Datos medidos en dos instantes separados 1 hora.</p>
+          <label>Temperatura medida 1 (T1) en °F (ej: 79.5)</label>
+          <input id="T1" type="number" step="any" value="79.5">
+          <label>Temperatura medida 2 (T2) en °F (ej: 78.0)</label>
+          <input id="T2" type="number" step="any" value="78.0">
+          <label>Temperatura ambiente T<sub>s</sub> en °F (ej: 69)</label>
+          <input id="Ts" type="number" step="any" value="69">
+          <label>Temperatura del cuerpo antes de morir T<sub>0</sub> en °F (ej: 98.6)</label>
+          <input id="T0" type="number" step="any" value="98.6">
+          <label>Incertidumbre en T1 (ΔT1) en °F (ej: 0.1)</label>
+          <input id="dT1" type="number" step="any" value="0.1">
+          <label>Incertidumbre en T2 (ΔT2) en °F (ej: 0.1)</label>
+          <input id="dT2" type="number" step="any" value="0.1">
+          <!-- <--- AGREGADOS: incertidumbres para T0 y Ts ---> -->
+          <label>Incertidumbre en T0 (ΔT0) en °F (ej: 0.1)</label>
+          <input id="dT0" type="number" step="any" value="0.1">
+          <label>Incertidumbre en Ts (ΔTs) en °F (ej: 0.1)</label>
+          <input id="dTs" type="number" step="any" value="0.1">
+          <div class="controls">
+            <button class="btn-primary" onclick="calcNewton()">Calcular</button>
+            <button class="btn-accent" onclick="resetNewton()">Restablecer</button>
+          </div>
+          <div id="resNewt" class="result" style="display:none"></div>
+          <img class="image" src="img/newton.jpeg" alt="newton">
+          <div class="steps-box">
+            <div class="steps-title">
+                <svg fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#0ea5e9" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Pasos y propagación de error (mostrados):
+            </div>
+            <pre id="stepsNewt">Aquí aparecerán los pasos.</pre>
+           </div>
+        </div>
+
+        <!-- Ejercicio 3 -->
+        <div id="t3" class="card pane" style="display:none">
+          <h2>Huellas de dinosaurio — Sucre (Cal Orck'o)</h2>
+          <p class="small">Información importante sobre datación:</p>
+          <div class="formula">La datación de las huellas de dinosaurios en Sucre (Cal Orck'o) no se puede realizar con el método del carbono-14. Este método solo es efectivo para datar materiales orgánicos de hasta aproximadamente 50,000 años de antigüedad.
+
+Las huellas de dinosaurio en Sucre, que son fósiles, tienen una edad mucho mayor, datan del periodo Cretácico, hace aproximadamente 68 millones de años. La datación de este tipo de restos se realiza mediante métodos geológicos y radiométricos que utilizan isótopos con semividas mucho más largas, como la datación por uranio-plomo o potasio-argón, no por carbono-14.
+
+Por lo tanto, no es posible resolver el mismo ejercicio con los datos de las huellas de Sucre porque el método no es aplicable a esa escala de tiempo.</div>
+          <img class="image" src="img/sucre.jpg" alt="Cal Orck'o - Sucre">
+        </div>
+
+      </div>
+    </div>
+
+    <footer>Hecho con ❤️ — Calculadora científica.</footer>
+  </div>
+
+  <script>
+    // Navegación simple
+    document.querySelectorAll('.tab').forEach(el=>el.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      el.classList.add('active');
+      const target = el.getAttribute('data-tab');
+      document.querySelectorAll('.pane').forEach(p=>p.style.display='none');
+      document.getElementById(target).style.display='block';
+    }));
+
+    function resetC14(){
+      document.getElementById('r').value=0.7745;
+      document.getElementById('dr').value=0.005;
+      document.getElementById('Thalf').value=5730;
+      document.getElementById('dT').value=40;
+      document.getElementById('resC14').style.display='none';
+      document.getElementById('stepsC14').textContent='Aquí aparecerán los pasos.';
+    }
+    function resetNewton(){
+      document.getElementById('T1').value=79.5;
+      document.getElementById('T2').value=78.0;
+      document.getElementById('Ts').value=69;
+      document.getElementById('T0').value=98.6;
+      document.getElementById('dT1').value=0.1;
+      document.getElementById('dT2').value=0.1;
+      // reiniciar los nuevos inputs añadidos
+      document.getElementById('dT0').value=0.1;
+      document.getElementById('dTs').value=0.1;
+      document.getElementById('resNewt').style.display='none';
+      document.getElementById('stepsNewt').textContent='Aquí aparecerán los pasos.';
+    }
+
+    function calcC14(){
+      const r = parseFloat(document.getElementById('r').value);
+      const dr = parseFloat(document.getElementById('dr').value);
+      const T = parseFloat(document.getElementById('Thalf').value);
+      const dT = parseFloat(document.getElementById('dT').value);
+      if(!(r>0 && r<1)) {alert('r debe ser un número entre 0 y 1 (fracción).');return}
+
+      const k = -Math.log(2)/T;
+      const t = Math.log(r)/k;
+
+      // Derivadas para propagación
+      const dt_dr = 1/(k*r);
+      const dk_dT = Math.log(2)/(T*T);
+      const dt_dT = -(Math.log(r)/(k*k)) * dk_dT;
+
+      const Var = (dt_dr*dr)*(dt_dr*dr) + (dt_dT*dT)*(dt_dT*dT);
+      const dt = Math.sqrt(Math.max(0,Var));
+
+      const resBox = document.getElementById('resC14');
+      resBox.style.display='block';
+      resBox.innerHTML = `k = ${k.toExponential(6)} 1/año<br>Edad estimada t = ${t.toFixed(2)} años<br>Incertidumbre Δt = ${dt.toFixed(2)} años`;
+
+      const steps = [];
+      steps.push('Datos: r = ' + r + ', Δr = ' + dr + ', T1/2 = ' + T + ' años, ΔT = ' + dT + ' años.');
+      steps.push('k = -ln(2)/T = ' + k.toExponential(10));
+      steps.push('t = ln(r)/k = ' + t.toFixed(6) + ' años');
+      steps.push('Derivadas parciales para propagación:');
+      steps.push('∂t/∂r = 1/(k·r) = ' + dt_dr.toExponential(6));
+      steps.push('∂k/∂T = ln(2)/T^2 = ' + dk_dT.toExponential(6));
+      steps.push('∂t/∂T = -(ln r)/(k^2) · ∂k/∂T = ' + dt_dT.toExponential(6));
+      steps.push('Var( t ) ≈ (∂t/∂r · Δr)^2 + (∂t/∂T · ΔT)^2');
+      steps.push('Δt = sqrt( ... ) = ' + dt.toFixed(6) + ' años');
+      document.getElementById('stepsC14').textContent = steps.join('\n');
+    }
+
+    function calcNewton(){
+      const T1 = parseFloat(document.getElementById('T1').value);
+      const T2 = parseFloat(document.getElementById('T2').value);
+      const Ts = parseFloat(document.getElementById('Ts').value);
+      const T0 = parseFloat(document.getElementById('T0').value);
+      const dT1 = parseFloat(document.getElementById('dT1').value);
+      const dT2 = parseFloat(document.getElementById('dT2').value);
+      const dT0 = parseFloat(document.getElementById('dT0').value);
+      const dTs = parseFloat(document.getElementById('dTs').value);
+
+      const A1 = T1 - Ts;
+      const A2 = T2 - Ts;
+      if(!(A1>0 && A2>0)) {alert('A1 y A2 deben ser positivos (las temperaturas medidas deben ser mayores que la ambiental).');return}
+      if(!(T0 > Ts)) { alert('T0 debe ser mayor que Ts (temperatura inicial mayor que ambiente).'); return; }
+
+      const k = Math.log(A1/A2); // por hora, intervalo=1h
+      const D = T0 - Ts;
+      const g = Math.log(A1/D);
+      const t1 = - g / k; // tiempo desde la muerte hasta la primera medicion
+
+      // Derivadas parciales respecto a A1, A2, D
+      // dt/dA1 = (1/A1)*(g/k^2 - 1/k)  (igual a (1/A1)*( -1/k + g/k^2 ))
+      const dt_dA1 = (1/A1) * ( -1/k + (g/(k*k)) );
+      // dt/dA2 = - g / (k^2 * A2)
+      const dt_dA2 = - (g) / (k*k*A2);
+      // dt/dD = 1/(D * k)
+      const dt_dD = 1/(D * k);
+
+      // Cadena: A1 = T1 - Ts, A2 = T2 - Ts, D = T0 - Ts
+      const dt_dT1 = dt_dA1 * 1; // dA1/dT1 = 1
+      const dt_dT2 = dt_dA2 * 1; // dA2/dT2 = 1
+      const dt_dT0 = dt_dD * 1;  // dD/dT0 = 1
+      // ∂/∂Ts affects A1 (−1), A2 (−1) y D (−1):
+      const dt_dTs = -(dt_dA1 + dt_dA2 + dt_dD);
+
+      // Varianza total (asumiendo independencia)
+      const Var = (dt_dT1*dT1)*(dt_dT1*dT1)
+                + (dt_dT2*dT2)*(dt_dT2*dT2)
+                + (dt_dT0*dT0)*(dt_dT0*dT0)
+                + (dt_dTs*dTs)*(dt_dTs*dTs);
+      const dt = Math.sqrt(Math.max(0,Var));
+
+      // convertir t1 a horas:minutos:segundos legibles
+      const hours = Math.floor(t1);
+      const minutes = Math.floor((t1 - hours)*60);
+      const seconds = Math.round(((t1 - hours)*60 - minutes)*60);
+
+      // calcular hora estimada de la muerte dado que la medición 1 fue a 21:18 (9:18 PM)
+      const medHour = 21, medMin = 18; // 9:18 PM
+      const medTotalMin = medHour*60 + medMin;
+      let deathTotalMin = medTotalMin - (t1*60);
+      const dayMin = 24*60;
+      // normalizar al rango 0..(24*60-1)
+      deathTotalMin = ((deathTotalMin % dayMin) + dayMin) % dayMin;
+      let deathHour = Math.floor(deathTotalMin / 60);
+      let deathMin = Math.round(deathTotalMin % 60);
+      if(deathMin === 60){ deathMin = 0; deathHour = (deathHour + 1) % 24; }
+      const period = deathHour >= 12 ? 'PM' : 'AM';
+      let deathHour12 = deathHour % 12;
+      if(deathHour12 === 0) deathHour12 = 12;
+      const deathTimeStr = `${deathHour12}:${deathMin.toString().padStart(2,'0')} ${period}`;
+
+      const resBox = document.getElementById('resNewt');
+      resBox.style.display='block';
+      resBox.innerHTML =
+        `k = ${k.toFixed(6)} por hora<br>` +
+        `Tiempo desde la muerte hasta la primera medición t = ${t1.toFixed(4)} h (${hours} h ${minutes} min ${seconds} s)<br>` +
+        `Hora estimada de la muerte ≈ ${deathTimeStr} (del mismo día de la medición a las 9:18 PM)<br>` +
+        `Incertidumbre Δt = ${dt.toFixed(3)} h (≈ ${Math.round(dt*60)} min)`;
+
+      const steps = [];
+      steps.push('Datos: T1=' + T1 + ' °F, T2=' + T2 + ' °F, Ts=' + Ts + ' °F, T0=' + T0 + ' °F');
+      steps.push('A1 = T1 - Ts = ' + A1 + ' ; A2 = T2 - Ts = ' + A2 + ' ; D = T0 - Ts = ' + D);
+      steps.push('k = ln(A1/A2) = ' + k.toFixed(8) );
+      steps.push('g = ln(A1/D) = ' + g.toFixed(8));
+      steps.push('t = - g / k = ' + t1.toFixed(8) + ' h');
+      steps.push('Derivadas parciales (intermedias):');
+      steps.push('∂t/∂A1 = (1/A1)( -1/k + g/k^2 ) = ' + dt_dA1.toExponential(6));
+      steps.push('∂t/∂A2 = - g / (k^2 A2) = ' + dt_dA2.toExponential(6));
+      steps.push('∂t/∂D = 1/(D·k) = ' + dt_dD.toExponential(6));
+      steps.push('Cadenas a variables medidas:');
+      steps.push('∂t/∂T1 = ∂t/∂A1 = ' + dt_dT1.toExponential(6));
+      steps.push('∂t/∂T2 = ∂t/∂A2 = ' + dt_dT2.toExponential(6));
+      steps.push('∂t/∂T0 = ∂t/∂D = ' + dt_dT0.toExponential(6));
+      steps.push('∂t/∂Ts = - (∂t/∂A1 + ∂t/∂A2 + ∂t/∂D) = ' + dt_dTs.toExponential(6));
+      steps.push('Var(t) ≈ (∂t/∂T1·ΔT1)^2 + (∂t/∂T2·ΔT2)^2 + (∂t/∂T0·ΔT0)^2 + (∂t/∂Ts·ΔTs)^2');
+      steps.push('Δt = sqrt(...) = ' + dt.toFixed(6) + ' h (≈ ' + Math.round(dt*60) + ' min)');
+      document.getElementById('stepsNewt').textContent = steps.join('\n');
+    }
+  </script>
+</body>
+</html>
+
+
